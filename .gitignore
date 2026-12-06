@@ -1,0 +1,7 @@
+# Build output
+/kvstore
+/kvstore.exe
+/bin/
+
+# Database file created at runtime
+data.db

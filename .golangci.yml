@@ -1,0 +1,26 @@
+version: "2"
+
+linters:
+  enable:
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+    - misspell
+    - revive
+    - gocritic
+  settings:
+    staticcheck:
+      checks:
+        - all
+        # Calling d.Store.X explicitly on the embedded store is clearer than d.X.
+        - -QF1008
+        # Package comments are present; ST1000/ST1003 style nits are not needed.
+        - -ST1000
+        - -ST1003
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
