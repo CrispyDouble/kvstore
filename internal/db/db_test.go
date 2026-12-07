@@ -14,6 +14,9 @@ func open(t *testing.T, path string) *DB {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Close the log when the test ends. Windows cannot delete the temporary
+	// directory while data.db is still open.
+	t.Cleanup(func() { _ = d.Close() })
 	return d
 }
 
@@ -42,7 +45,6 @@ func TestPersistenceAfterRestart(t *testing.T) {
 	}
 	// Simulate a crash: no Close, just reopen the file.
 	d2 := open(t, path)
-	defer func() { _ = d2.Close() }()
 	if v, ok := get(t, d2, "a"); !ok || v != "2" {
 		t.Fatalf("a = %q, %v; want 2 (last write wins)", v, ok)
 	}
@@ -57,7 +59,6 @@ func TestPersistenceAfterRestart(t *testing.T) {
 func TestTransactionAbort(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "data.db")
 	d := open(t, path)
-	defer func() { _ = d.Close() }()
 	if err := d.Write([]string{store.OpSet, "k", "before"}); err != nil {
 		t.Fatal(err)
 	}
@@ -104,7 +105,6 @@ func TestTransactionCommit(t *testing.T) {
 
 func TestTransactionErrors(t *testing.T) {
 	d := open(t, filepath.Join(t.TempDir(), "data.db"))
-	defer func() { _ = d.Close() }()
 	if !errors.Is(d.Commit(), ErrNoTxnActive) || !errors.Is(d.Abort(), ErrNoTxnActive) {
 		t.Fatal("COMMIT/ABORT without BEGIN should fail")
 	}

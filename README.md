@@ -8,6 +8,15 @@ write in an append-only log (`data.db`) that is replayed on startup.
 
 Requires Go 1.22 or newer.
 
+**Windows (PowerShell):**
+
+```powershell
+go build -o kvstore.exe .
+.\kvstore.exe
+```
+
+**macOS / Linux:**
+
 ```bash
 go build -o kvstore .
 ./kvstore
@@ -26,12 +35,25 @@ alice
 
 ### Running Gradebot
 
-```bash
-go build -o kvstore .
-gradebot project1 --dir . --run "./kvstore"
+Download the Gradebot release for your system and put it in the project folder
+(the commands below assume it was renamed to `gradebot.exe` / `gradebot`).
+
+**Windows (PowerShell):**
+
+```powershell
+go build -o kvstore.exe .
+.\gradebot.exe project-1 --dir . --run .\kvstore.exe
 ```
 
-(On Windows build `kvstore.exe` and use `--run "kvstore.exe"`.)
+On Windows the `.\` before `kvstore.exe` is required: Go programs such as
+Gradebot will not start a program from the current folder by bare name.
+
+**macOS / Linux:**
+
+```bash
+go build -o kvstore .
+./gradebot project-1 --dir . --run ./kvstore
+```
 
 ## Commands
 
@@ -95,11 +117,16 @@ and buffered. `COMMIT` appends all buffered records to the log in one write;
 
 ## Development
 
-```bash
-make test   # unit tests + end-to-end test of the binary
-make lint   # go vet + golangci-lint
-make fmt    # gofmt
+These commands work in PowerShell and in Unix shells:
+
+```powershell
+go test ./...     # unit tests + end-to-end test of the binary
+go vet ./...      # static checks
+gofmt -l .        # lists files that need formatting (no output = all good)
 ```
 
+On macOS/Linux the `Makefile` also provides `make test`, `make lint` and
+`make fmt` (`make` is not installed on Windows by default).
+
 GitHub Actions (`.github/workflows/ci.yml`) checks formatting, runs `go vet` and
-`golangci-lint`, and runs the test suite on every push and pull request.
+`golangci-lint`, and runs the test suite on Linux, Windows and macOS on every push and pull request.
